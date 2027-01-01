@@ -31,11 +31,6 @@ data:
           "environments": [{ "name": "homelab", "health_url": "https://prateeksavanur.dev/" }]
         },
         {
-          "slug": "homelert", "name": "Homelert",
-          "repo_url": "https://github.com/PrateekSavanur/homelert",
-          "environments": [{ "name": "homelab", "health_url": "http://homelert.homelert.svc.cluster.local/health" }]
-        },
-        {
           "slug": "deployguard", "name": "DeployGuard",
           "repo_url": "https://github.com/PrateekSavanur/deployguard",
           "environments": [{ "name": "homelab" }]
@@ -43,9 +38,9 @@ data:
       ],
       "channels": [
         {
-          "name": "Homelert (Telegram)",
-          "type": "webhook",
-          "config": { "url": "http://homelert.homelert.svc.cluster.local/webhook/deployguard" },
+          "name": "Telegram",
+          "type": "telegram",
+          "config": { "bot_token": "${TELEGRAM_BOT_TOKEN}", "chat_id": "${TELEGRAM_CHAT_ID}" },
           "events": ["deploy_failed", "deploy_rolled_back", "verification_failed", "env_down", "env_recovered", "rollback"]
         }
       ]

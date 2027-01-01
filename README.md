@@ -7,7 +7,7 @@ Deployment monitoring for small teams. Know what's running where, what changed, 
 - **What changed.** Each deploy links to the previous successful one in that environment. Commits are grouped into a **release summary** (features, fixes, breaking changes…) that you can copy as Markdown for Slack or a client update. For GitHub repos you get diff links, and commit lists are fetched automatically when CI doesn't send them.
 - **Health checks.** Environments with a health URL are polled continuously, which drives downtime and recovery alerts. After every successful deploy the URL is watched closely for 5 minutes. Repeated failures mark the release **unhealthy** and count it as a failed change.
 - **Rollback detection.** Re-deploying a version that an older release shipped is flagged automatically.
-- **Alerts.** Slack, Discord, Telegram, or a signed JSON webhook (Homelert-compatible), per project and per event type, with a delivery log.
+- **Alerts.** Slack, Discord, Telegram, or a signed JSON webhook, per project and per event type, with a delivery log.
 - **Delivery metrics.** DORA-style deploy frequency, change failure rate, time to restore, and lead time.
 - **Pipeline gate.** CI can poll a deploy's verification result and fail the job when the release is unhealthy.
 
@@ -69,7 +69,7 @@ The dashboard's **Connect CI** page has copy-paste snippets for GitHub Actions, 
 
 ## Running in the homelab (k3s + ArgoCD)
 
-Deployed exactly like Homelert: this repo's `kubernetes/` folder is synced by ArgoCD
+This repo's `kubernetes/` folder is synced by ArgoCD
 (`k8s/apps/deployguard.yml` in Homelab-Infra), CI pins the image tag, and secrets come from Ansible.
 
 ```
@@ -77,7 +77,7 @@ git push ─▶ GitHub Actions: test → build prateeksavanur/deployguard:<sha> 
                                                                               │
 Argo CD syncs any app ──(Argo CD Notifications webhook, integration key)──▶ DeployGuard
                                                                               │ verifies health in-cluster
-                         failed / rolled back / unhealthy / down ──▶ Homelert ──▶ Telegram
+                         failed / rolled back / unhealthy / down ──▶ Telegram
 ```
 
 - **Every Argo CD sync becomes a deployment.** Argo CD Notifications (enabled in Homelab-Infra's
@@ -85,14 +85,13 @@ Argo CD syncs any app ──(Argo CD Notifications webhook, integration key)─�
   synced Git revision, who triggered it, and the Argo CD link. Commits between revisions are
   fetched from GitHub, so each sync gets a release summary.
 - **`kubernetes/configmap.yaml` declares the homelab apps.** It sets display names, repos and
-  in-cluster health URLs (Jellyfin, portfolio, Homelert, and the public site for the Cloudflare
-  tunnel), plus the Homelert alert channel. It's re-applied when the ConfigMap changes. Apps not
+  in-cluster health URLs (Jellyfin, portfolio, and the public site for the Cloudflare
+  tunnel), plus the Telegram alert channel. It's re-applied when the ConfigMap changes. Apps not
   listed are still tracked from their first sync.
 - **Secrets.** `roles/deployguard` in Homelab-Infra creates `deployguard-secrets` (`ADMIN_PASSWORD`,
-  `SESSION_SECRET`, `INTEGRATION_API_KEY`, optional `GITHUB_TOKEN`) and `argocd-notifications-secret`
+  `SESSION_SECRET`, `INTEGRATION_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, optional `GITHUB_TOKEN`) and `argocd-notifications-secret`
   from `group_vars/k3s_cluster.yml`. Run `ansible-playbook playbooks/05-argocd.yml`.
-- **Alerts.** Problem events go to Homelert's `/webhook/deployguard`. Homelert's `DeployGuard` rule
-  forwards them to Telegram, so its 02:00–06:00 silence window applies.
+- **Alerts.** Problem events go straight to Telegram.
 - **Storage.** SQLite on a 1 Gi `local-path` PVC, `replicas: 1` with the `Recreate` strategy. Don't scale it.
 
 Repo secrets needed: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`.

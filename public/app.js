@@ -639,7 +639,7 @@ async function alertsView() {
             <td><span class="badge ${c.enabled ? 'good' : ''}">${c.enabled ? 'On' : 'Paused'}</span></td>
             <td class="num"><div class="row" style="justify-content:flex-end"><button class="btn small" data-test="${c.id}">Send test</button><button class="btn small ghost" data-toggle="${c.id}" data-enabled="${c.enabled}">${c.enabled ? 'Pause' : 'Resume'}</button><button class="btn small ghost danger" data-del="${c.id}">Delete</button></div></td></tr>`,
         )}</tbody></table></div>`
-      : html`<div class="card empty"><h2>No alert channels</h2><p>Add Slack, Discord, Telegram or a webhook (e.g. Homelert) so failed deploys reach you.</p><button class="btn primary" data-action="new-channel">Add channel</button></div>`}
+      : html`<div class="card empty"><h2>No alert channels</h2><p>Add Slack, Discord, Telegram or a webhook so failed deploys reach you.</p><button class="btn primary" data-action="new-channel">Add channel</button></div>`}
     <div class="section"><div class="section-head"><h2>Delivery log</h2></div>
       ${log.length
         ? html`<div class="card table-wrap"><table><thead><tr><th>Alert</th><th>Channel</th><th>Result</th><th class="num">When</th></tr></thead><tbody>
@@ -685,14 +685,14 @@ async function newChannelModal() {
     slack: [['webhook_url', 'Incoming webhook URL', 'https://hooks.slack.com/services/…']],
     discord: [['webhook_url', 'Webhook URL', 'https://discord.com/api/webhooks/…']],
     telegram: [['bot_token', 'Bot token', '123456:ABC…'], ['chat_id', 'Chat ID', '-1001234567890']],
-    webhook: [['url', 'URL', 'http://homelert.homelab.svc:3000/webhook/deployguard'], ['secret', 'Signing secret (optional)', 'adds X-DeployGuard-Signature']],
+    webhook: [['url', 'URL', 'https://example.com/webhook'], ['secret', 'Signing secret (optional)', 'adds X-DeployGuard-Signature']],
   };
   const renderFields = (type) =>
     fields[type].map(([k, l, ph]) => html`<label>${l}<input name="cfg_${k}" placeholder="${ph}" ${k === 'secret' ? '' : raw('required')}></label>`).join('');
   modal(
     html`<form><h2>Add alert channel</h2>
       <div class="grid cols-2"><label>Name<input name="name" placeholder="#deploys" required></label>
-      <label>Type<select name="type"><option value="slack">Slack</option><option value="discord">Discord</option><option value="telegram">Telegram</option><option value="webhook">Webhook / Homelert</option></select></label></div>
+      <label>Type<select name="type"><option value="slack">Slack</option><option value="discord">Discord</option><option value="telegram">Telegram</option><option value="webhook">Webhook</option></select></label></div>
       <div id="cfg-fields" style="display:flex;flex-direction:column;gap:14px">${raw(renderFields('slack'))}</div>
       <label>Projects<select name="project_id"><option value="">All projects</option>${overview.projects.map((p) => html`<option value="${p.id}">${p.name}</option>`)}</select></label>
       <fieldset style="border:0;padding:0;margin:0"><legend class="muted small" style="font-weight:550;margin-bottom:6px">Notify on</legend><div class="checks">
